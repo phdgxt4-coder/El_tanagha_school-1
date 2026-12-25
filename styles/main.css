@@ -3,6 +3,8 @@
 * {
   box-sizing:border-box
 }
+/* السمة hidden يجب أن تفوز دائمًا: .button مثلًا تفرض display، فكان زر مخفي يظهر للمستخدم. */
+[hidden]{display:none!important}
 html {
   scroll-behavior:smooth;
   scroll-padding-top:84px

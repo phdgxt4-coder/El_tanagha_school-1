@@ -52,3 +52,14 @@ test('لوحة الحساب بلا جلسة تعطي رابط دخول بدل ا
   assert.match(page, /يجب تسجيل الدخول للوصول إلى اللوحة\./u);
   assert.match(page, /routes\.toUrlPath\('\/login'\)/u);
 });
+
+test('السمة hidden لا يغلبها أي display من الأنماط', async () => {
+  const css = await read('styles/main.css');
+  assert.match(css, /\[hidden\]\{display:none!important\}/u, 'a hidden button was rendering on the account page');
+});
+
+test('عنوان لوحة الحساب لا يبقى نص تحميل بعد التحميل', async () => {
+  const page = await read('src/pages/dashboard-pages.js');
+  assert.match(page, /sectionHeading\('حسابك','لوحة الحساب'/u);
+  assert.ok(!page.includes("sectionHeading('لوحة الحساب','جاري تحميل الحساب"), 'the h1 still says it is loading');
+});
