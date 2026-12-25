@@ -54,7 +54,11 @@ export async function createStaticRoutes(outputDirectory = 'dist', options = {})
 
   const entryHtml = await readFile(entryPage, 'utf8');
   const basePath = options.basePath ?? detectBasePath(entryHtml);
-  const siteOrigin = options.siteOrigin ?? process.env.SITE_ORIGIN ?? 'https://phdgxt4-coder.github.io';
+  /* على Vercel نأخذ أصل الموقع من متغيرات البناء نفسها، وعلى GitHub Pages يبقى الأصل الافتراضي. */
+  const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : null;
+  const siteOrigin = options.siteOrigin ?? process.env.SITE_ORIGIN ?? vercelOrigin ?? 'https://phdgxt4-coder.github.io';
   const baseUrl = options.baseUrl ?? new URL(basePath, siteOrigin).href;
   const deepLinkHtml = rewriteRelativeLinks(entryHtml, basePath);
 

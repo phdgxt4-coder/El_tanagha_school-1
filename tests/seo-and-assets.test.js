@@ -86,3 +86,13 @@ test('المانيفست واحد، مخدوم من جذر الموقع، وأي
     assert.ok(info.size > 1000, `${icon.src} missing or empty`);
   }
 });
+
+test('إعداد Vercel يطابق بناء GitHub Pages: نفس الأمر ونفس مجلد الإخراج', async () => {
+  const config = JSON.parse(await read('vercel.json'));
+  assert.equal(config.outputDirectory, 'dist');
+  assert.match(config.buildCommand, /pnpm build/u);
+  assert.match(config.buildCommand, /create-static-routes\.mjs/u);
+  assert.match(config.installCommand, /--frozen-lockfile/u);
+  assert.deepEqual(config.rewrites, [{ source: '/(.*)', destination: '/index.html' }],
+    'the app is a single page; unknown paths must reach the router, as 404.html does on Pages');
+});
