@@ -2,7 +2,7 @@ import {home,subjectsPage,subjectPage,teachersPage,renderTeacherCards,newsPage,s
 import {loginPage,teacherApprovalPage,adminJoinPage} from './pages/auth-pages.js';
 import {authActionPage,runActionPage,mountActionMascot} from './pages/auth-action.js';
 import {createResendGuard,resendLabel} from './auth/action-logic.js';
-import {createRouteHelpers,resolveAppLink} from './utils/routes.js';
+import {createRouteHelpers,resolveAppLink,normalizeRoutePath} from './utils/routes.js';
 import {initErrorReporter} from './services/error-reporter.js';
 import {trackOptions,classState,canSubmitStudent} from './utils/registration-logic.js';
 import {initErrorBoundary,errorCardHtml} from './ui/error-boundary.js';
@@ -133,6 +133,15 @@ function showSignedInMessage(target,message,kind='status'){
   target.append(document.createTextNode(' '),button);
 }
 
+/* صفحات الحساب لا تُفهرس: robots.txt لا يعمل داخل مسار مشروع على GitHub Pages
+   (الزواحف تقرأه من جذر النطاق فقط)، فالوسم هنا هو ما يمنع الفهرسة فعليًا. */
+function applyRobotsMeta(path){
+  const privateRoute=/^\/(?:dashboard|login|auth|admin)(?:\/|$)/u.test(path);
+  let meta=document.querySelector('meta[name="robots"]');
+  if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.append(meta);}
+  meta.setAttribute('content',privateRoute?'noindex, follow':'index, follow');
+}
+
 function render(path=currentRoutePath()){
   const gated=gatedRoute(path,sessionLocked);
   if(gated!==path){history.replaceState({},'',routeHelpers.toUrlPath(gated));path=gated;}
@@ -140,6 +149,7 @@ function render(path=currentRoutePath()){
   pageCleanup();
   pageCleanup=()=>{};
   const generation=++pageGeneration;
+  applyRobotsMeta(path);
   const app=document.querySelector('#app');
   routeStart();
   let html=notFound();
@@ -198,7 +208,7 @@ function initializeAuthAction(generation){
 
 function initializeDashboard(generation){
   import('./pages/dashboard-pages.js').then(({dashboardPage,initializeDashboard:loadAccount})=>{
-    if(generation!==pageGeneration||currentRoutePath()!=='/dashboard')return;
+    if(generation!==pageGeneration||normalizeRoutePath(currentRoutePath())!=='/dashboard')return;
     const app=document.querySelector('#app');
     if(!app)return;
     app.innerHTML=dashboardPage();
@@ -333,7 +343,7 @@ function initializeAuthPage(generation){
           showSignedInMessage(statusTarget,'طلب المدرس قيد مراجعة الإدارة. لن يظهر الاسم أو التخصص في الدليل قبل الاعتماد وموافقة النشر.');
         }else if(status.status==='rejected'){
           showSignedInMessage(statusTarget,'لم تتم الموافقة على طلب المدرس. تواصل مع إدارة المدرسة للمراجعة.','error');
-        }else if(status.role==='admin'&&currentRoutePath()==='/login/admin'){
+        }else if(status.role==='admin'&&normalizeRoutePath(currentRoutePath())==='/login/admin'){
           history.replaceState({},'',routeHelpers.toUrlPath('/dashboard'));
           render('/dashboard');
         }else if(status.status==='disabled'||status.status==='graduated'){

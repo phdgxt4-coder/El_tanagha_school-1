@@ -19,6 +19,14 @@ export function createRouteHelpers(baseUrl = '/', origin = 'http://localhost') {
   return Object.freeze({ basePath, toUrlPath, fromUrlPath });
 }
 
+/* شكل المسار بعد إزالة الشرطة الأخيرة: صفحات GitHub الثابتة تُخدم بشرطة (/dashboard/)
+   والراوتر يستخدم بغيرها (/dashboard)، فالمقارنة تكون على الشكل الموحّد دائمًا. */
+export function normalizeRoutePath(path) {
+  if (typeof path !== 'string' || path === '') return '/';
+  const trimmed = path.replace(/\/+$/u, '');
+  return trimmed === '' ? '/' : trimmed;
+}
+
 export function resolveAppRoute(pathname, routeHelpers, routePatterns = []) {
   const route = routeHelpers.fromUrlPath(pathname);
   if (route !== null) return route;

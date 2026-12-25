@@ -41,3 +41,13 @@ test('لا تُفسَّر مسارات مستودعات أخرى كأنها من
   const routes = createRouteHelpers('/El_tanagha_school-1/', 'https://phdgxt4-coder.github.io');
   assert.equal(routes.fromUrlPath('/another-repository/login'), null);
 });
+
+test('توحيد المسار يجعل صفحة GitHub ذات الشرطة تساوي مسار الراوتر', async () => {
+  const { normalizeRoutePath } = await import('../src/utils/routes.js');
+  assert.equal(normalizeRoutePath('/dashboard/'), '/dashboard');
+  assert.equal(normalizeRoutePath('/dashboard'), '/dashboard');
+  assert.equal(normalizeRoutePath('/login/admin/'), '/login/admin');
+  assert.equal(normalizeRoutePath('/'), '/');
+  assert.equal(normalizeRoutePath(''), '/');
+  assert.equal(normalizeRoutePath(undefined), '/');
+});
