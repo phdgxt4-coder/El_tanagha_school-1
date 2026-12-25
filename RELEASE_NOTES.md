@@ -1,4 +1,32 @@
-# Release notes (26 Nov 2026 session)
+# Release notes
+
+## جلسة 25 ديسمبر 2026 — إغلاق الفجوات المتبقية
+
+| التغيير | الملف | ليه |
+|---|---|---|
+| إصلاح تعليق لوحة الحساب عند فتح `/dashboard/` مباشرة | `src/app.js`, `src/utils/routes.js` | صفحات GitHub الثابتة تُخدم بشرطة أخيرة، والمقارنة كانت بلا شرطة، فلا تُهيَّأ اللوحة أبدًا وتبقى «جارٍ تحميل لوحة الحساب…». صار التوحيد عبر `normalizeRoutePath` |
+| رسالة «يجب تسجيل الدخول» مع زر دخول | `src/pages/dashboard-pages.js` | الزائر غير المسجل كان يرى انتظارًا بلا مخرج |
+| خط Cairo مستضاف معنا | `styles/fonts.css`, `public/fonts/`, `index.html`, `styles/main.css` | إلغاء طلب `fonts.googleapis.com` (خصوصية الزائر + سرعة + عمل بلا إنترنت). 81KB لثلاث مجموعات woff2 |
+| `robots.txt` و`sitemap.xml` يُولّدان في البناء | `scripts/create-static-routes.mjs` | خريطة موقع للصفحات العامة فقط، ومنع فهرسة `/dashboard` و`/login` و`/auth` و`/admin` |
+| وسم `robots` لكل مسار وقت التشغيل | `src/app.js`, `index.html` | `robots.txt` لا يُقرأ داخل مسار مشروع على GitHub Pages (الزواحف تقرأه من جذر النطاق)، فالوسم هو المانع الفعلي |
+| روابط مطلقة في نسخ المسارات العميقة | `scripts/create-static-routes.mjs` | كانت `./subjects` تشير إلى `/subjects/subjects` قبل تشغيل JavaScript (390 رابطًا في 29 صفحة) |
+| ضغط أيقونات PWA | `public/assets/icons/` | 424KB ← 144KB و84KB ← 29KB |
+| `docs/OWNER_ACTIONS.md` | جديد | قائمة واحدة بكل ما يحتاجه المالك في الكونسول، ومكان كل خطوة |
+
+### تحقق هذه الجلسة (مقاس)
+- 221 اختبارًا ناجحًا / 0 فاشل (منها 212 قبل التغيير)، وبناء نظيف.
+- فحص حي على 390px لعشرة مسارات: لا تمرير أفقي، لا صور مكسورة.
+- تسجيل الدخول الحي يرد برسالة Firebase الحقيقية، وقائمة الفصول تُقرأ من Firestore.
+- استجابات Firebase المباشرة: Email/Password مفعّل، Firestore والقواعد منشورة،
+  `classes` مقروءة عامة، `admins` مرفوضة بدون حساب، ونطاق الموقع مصرّح به.
+
+### لم يُختبر (كما هو)
+- إنشاء حساب طالب حقيقي من البداية للنهاية (يتطلب كتابة في قاعدة بيانات المدرسة).
+- وصول رسائل البريد فعليًا وقوالبها (تحتاج خطوة المالك رقم 1).
+- الأداء تحت حمل 700 طالب.
+- الفهارس: لا يمكن قراءة حالتها بدون دخول الكونسول.
+
+## جلسة 26 نوفمبر 2026
 
 Code on main at **7e314cd**. Start of session: `backup-2026-11-26-start` = 0e2357a63855390b77ec78dd768616c5886797ed. Rolling back to the session start means that hash, not 601eb38 (`backup-before-release`, untouched).
 

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { stat, readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFile(new URL(path, root), 'utf8');
+
+test('الخط مستضاف معنا: لا طلب إلى Google Fonts من الصفحة', async () => {
+  const html = await read('index.html');
+  assert.ok(!html.includes('fonts.googleapis.com'), 'index.html still requests Google Fonts');
+  assert.ok(!html.includes('fonts.gstatic.com'), 'index.html still preconnects to gstatic');
+  assert.match(html, /styles\/main\.css/u);
+});
+
+test('أنماط الخط تشير إلى ملفات محلية موجودة فعلًا', async () => {
+  const css = await read('styles/fonts.css');
+  const files = [...css.matchAll(/url\('([^']+\.woff2)'\)/gu)].map(match => match[1]);
+  assert.equal(files.length, 3, 'expected the three Cairo subsets');
+  for (const file of files) {
+    assert.match(file, /^\/fonts\/[a-z-]+\.woff2$/u, `unexpected font path ${file}`);
+    const info = await stat(new URL(`public${file}`, root));
+    assert.ok(info.size > 4000, `${file} looks empty`);
+  }
+  const mainCss = await read('styles/main.css');
+  assert.match(mainCss, /@import url\('\.\/fonts\.css'\);/u, 'main.css must import fonts.css');
+});
+
+test('أيقونات PWA تبقى خفيفة', async () => {
+  for (const [file, budget] of [['public/assets/icons/icon-512.png', 200_000], ['public/assets/icons/icon-192.png', 60_000]]) {
+    const info = await stat(new URL(file, root));
+    assert.ok(info.size <= budget, `${file} is ${info.size} bytes, over the ${budget} budget`);
+  }
+});
+
+test('الصفحة تعلن سياسة الفهرسة، وصفحات الحساب تُستثنى وقت التشغيل', async () => {
+  const html = await read('index.html');
+  assert.match(html, /<meta name="robots" content="index, follow">/u);
+  const app = await read('src/app.js');
+  assert.match(app, /function applyRobotsMeta\(path\)/u);
+  assert.match(app, /dashboard\|login\|auth\|admin/u, 'private routes must be listed');
+  assert.match(app, /noindex, follow/u);
+});
+
+test('لوحة الحساب تقارن المسار بعد توحيد الشرطة الأخيرة', async () => {
+  const app = await read('src/app.js');
+  assert.ok(app.includes("normalizeRoutePath(currentRoutePath())!=='/dashboard'"), 'dashboard guard must normalize');
+  assert.ok(app.includes("normalizeRoutePath(currentRoutePath())==='/login/admin'"), 'admin login guard must normalize');
+});
+
+test('لوحة الحساب بلا جلسة تعطي رابط دخول بدل انتظار بلا نهاية', async () => {
+  const page = await read('src/pages/dashboard-pages.js');
+  assert.match(page, /يجب تسجيل الدخول للوصول إلى اللوحة\./u);
+  assert.match(page, /routes\.toUrlPath\('\/login'\)/u);
+});

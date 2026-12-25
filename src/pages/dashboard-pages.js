@@ -4,6 +4,7 @@ import { getFirebaseApp } from '../config/firebase-app.js';
 import { firebaseConfigured } from '../config/firebase-env.js';
 import { sectionHeading, skeletonCards } from '../components/cards.js';
 import { withTimeout } from '../utils/load-state.js';
+import { createRouteHelpers } from '../utils/routes.js';
 
 function settle(status,message){status.classList.add('is-settled');status.dataset.kind='error';const text=status.querySelector('p');if(text)text.textContent=message;}
 
@@ -49,7 +50,16 @@ export async function initializeDashboard(){
       new Promise((_,reject)=>{authTimeout=setTimeout(()=>reject(new Error('auth/timeout')),10000);})
     ]).finally(()=>clearTimeout(authTimeout));
     if(!status.isConnected)return;
-    if(!user){settle(status,'يجب تسجيل الدخول للوصول إلى اللوحة.');return;}
+    if(!user){
+      settle(status,'يجب تسجيل الدخول للوصول إلى اللوحة.');
+      const routes=createRouteHelpers(import.meta.env?.BASE_URL||'/',typeof location==='undefined'?'http://localhost':location.origin);
+      const link=document.createElement('a');
+      link.className='button';
+      link.href=routes.toUrlPath('/login');
+      link.textContent='تسجيل الدخول';
+      status.append(' ',link);
+      return;
+    }
     const account=await withTimeout(auth.getMyAccountStatus());
     if(!status.isConnected)return;
     if(account.status!=='active'){
