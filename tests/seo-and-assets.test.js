@@ -72,3 +72,17 @@ test('بطاقات الأرقام في الوضع الفاتح معتمة فلا
   // صفحة شبه بيضاء + بطاقة بيضاء: لازم حد وظل واضحين يفرّقوا البطاقة عن الخلفية.
   assert.match(css, /:root\[data-theme="light"\] \.card,\n:root\[data-theme="light"\] \.stats>div\{border-color:#c9d2e0/u);
 });
+
+test('المانيفست واحد، مخدوم من جذر الموقع، وأيقوناته موجودة', async () => {
+  const html = await read('index.html');
+  assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/u,
+    'a relative manifest link gets hashed into /assets/ and its icon paths break');
+  await assert.rejects(stat(new URL('manifest.webmanifest', root)),
+    'a stale duplicate manifest at the project root would win the link resolution');
+  const manifest = JSON.parse(await read('public/manifest.webmanifest'));
+  assert.equal(manifest.scope, './');
+  for (const icon of manifest.icons) {
+    const info = await stat(new URL(`public/${icon.src}`, root));
+    assert.ok(info.size > 1000, `${icon.src} missing or empty`);
+  }
+});
