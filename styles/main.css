@@ -764,6 +764,11 @@ body{letter-spacing:.005em;text-rendering:optimizeLegibility}
 .stats>div{background:var(--glass-bg),#111827cc;border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 #ffffff26}
 /* على الموبايل تُرفع بطاقات الأرقام فوق صورة الهيرو 28px ويُلغى backdrop-filter، فكانت الصورة الداكنة تنفذ من شفافية #fffc كشريط فوق الصف الأول. الخلفية صارت معتمة في الوضع الفاتح. */
 :root[data-theme="light"] .stats>div{background:var(--glass-bg),#fff}
+/* الوضع الفاتح: الصفحة شبه بيضاء والبطاقة بيضاء، فحدود 12.5% كانت تختفي بمجرد أن تخرج
+   البطاقة من فوق صورة الهيرو (الحد الظاهر فوق الصورة كان هو نفسه غير ظاهر أسفلها).
+   حد أوضح + ظل أعمق يفرّقان البطاقة عن الخلفية على طولها. */
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .stats>div{border-color:#c9d2e0;box-shadow:0 10px 26px #24324a24,inset 0 1px 0 #fff}
 .stats b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:1.65rem}
 
 /* Sections and headings */

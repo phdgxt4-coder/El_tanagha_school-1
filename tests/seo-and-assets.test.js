@@ -69,4 +69,6 @@ test('بطاقات الأرقام في الوضع الفاتح معتمة فلا
   assert.match(css, /:root\[data-theme="light"\] \.stats>div\{background:var\(--glass-bg\),#fff\}/u);
   assert.ok(!css.includes(':root[data-theme="light"] .stats>div{background:var(--glass-bg),#fffc}'),
     'the translucent light-theme stats card is back');
+  // صفحة شبه بيضاء + بطاقة بيضاء: لازم حد وظل واضحين يفرّقوا البطاقة عن الخلفية.
+  assert.match(css, /:root\[data-theme="light"\] \.card,\n:root\[data-theme="light"\] \.stats>div\{border-color:#c9d2e0/u);
 });
