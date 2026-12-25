@@ -63,3 +63,10 @@ test('عنوان لوحة الحساب لا يبقى نص تحميل بعد ال
   assert.match(page, /sectionHeading\('حسابك','لوحة الحساب'/u);
   assert.ok(!page.includes("sectionHeading('لوحة الحساب','جاري تحميل الحساب"), 'the h1 still says it is loading');
 });
+
+test('بطاقات الأرقام في الوضع الفاتح معتمة فلا تنفذ صورة الهيرو من تحتها', async () => {
+  const css = await read('styles/main.css');
+  assert.match(css, /:root\[data-theme="light"\] \.stats>div\{background:var\(--glass-bg\),#fff\}/u);
+  assert.ok(!css.includes(':root[data-theme="light"] .stats>div{background:var(--glass-bg),#fffc}'),
+    'the translucent light-theme stats card is back');
+});
